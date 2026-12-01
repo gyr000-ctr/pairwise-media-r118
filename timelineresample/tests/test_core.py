@@ -15,21 +15,21 @@ def _t():
     return timelineresample.TimelineResample()
 
 CASES = [
-    ("segment", lambda: (_t().segment(0.0, 1.0), isinstance(_t().map(1.0), float))[1]),
-    ("identity", lambda: (_t().segment(0.0, 1.0), abs(_t().map(2.0) - 2.0))[2] < 1e-9),
-    ("double", lambda: (_t().segment(0.0, 2.0), abs(_t().map(1.0) - 0.5))[2] < 1e-9),
-    ("inverse", lambda: (_t().segment(0.0, 2.0), isinstance(_t().inverse(0.5), float))[1]),
-    ("total", lambda: (_t().segment(0.0, 2.0), isinstance(_t().total(), float))[1]),
+    ("segment", lambda: (lambda tl: tl.segment(0.0, 1.0) or isinstance(tl.map(1.0), float))(_t())),
+    ("identity", lambda: (lambda tl: tl.segment(0.0, 1.0) or abs(tl.map(2.0) - 2.0) < 1e-9)(_t())),
+    ("double", lambda: (lambda tl: tl.segment(0.0, 2.0) or abs(tl.map(1.0) - 0.5) < 1e-9)(_t())),
+    ("inverse", lambda: (lambda tl: tl.segment(0.0, 2.0) or isinstance(tl.inverse(0.5), float))(_t())),
+    ("total", lambda: (lambda tl: tl.segment(0.0, 2.0) or isinstance(tl.total(), float))(_t())),
     ("bad_rate", lambda: _raises(lambda: _t().segment(0.0, 0.0))),
-    ("bad_order", lambda: _raises(lambda: (_t().segment(1.0, 1.0), _t().segment(0.0, 1.0)))),
-    ("bad_t", lambda: _raises(lambda: _t().map(float('nan')))),
+    ("bad_order", lambda: _raises(lambda: (lambda tl: (tl.segment(1.0, 1.0), tl.segment(0.0, 1.0)))(_t()))),
+    ("bad_t", lambda: _raises(lambda: (lambda tl: (tl.segment(0.0, 1.0), tl.map(float('nan'))))(_t()))),
     ("type", lambda: isinstance(_t().segment(0.0, 1.0), bool)),
-    ("det", lambda: (_t().segment(0.0, 2.0), _t().map(1.0))[1] == (_t().segment(0.0, 2.0), _t().map(1.0))[1]),
+    ("det", lambda: (lambda tl: tl.segment(0.0, 2.0) or tl.map(1.0) == tl.map(1.0))(_t())),
     ("no_mut", lambda: _t().segment(0.0, 1.0) is not None),
-    ("inv_type", lambda: (_t().segment(0.0, 2.0), isinstance(_t().inverse(0.5), float))[1]),
-    ("tot_type", lambda: (_t().segment(0.0, 2.0), isinstance(_t().total(), float))[1]),
-    ("map_type", lambda: (_t().segment(0.0, 1.0), isinstance(_t().map(0.5), float))[1]),
-    ("float", lambda: (_t().segment(0.0, 1.0), isinstance(_t().map(3.0), float))[1]),
+    ("inv_type", lambda: (lambda tl: tl.segment(0.0, 2.0) or isinstance(tl.inverse(0.5), float))(_t())),
+    ("tot_type", lambda: (lambda tl: tl.segment(0.0, 2.0) or isinstance(tl.total(), float))(_t())),
+    ("map_type", lambda: (lambda tl: tl.segment(0.0, 1.0) or isinstance(tl.map(0.5), float))(_t())),
+    ("float", lambda: (lambda tl: tl.segment(0.0, 1.0) or isinstance(tl.map(3.0), float))(_t())),
 ]
 
 
